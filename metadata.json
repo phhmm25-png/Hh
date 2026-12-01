@@ -1,0 +1,6 @@
+{
+  "name": "سوبرا",
+  "description": "تطبيق سوبرا لإدارة المشتركين والدفعات وجدولة التجهيز لمحطة سجاد آرو",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,439 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidSubscriber(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.localId is int && data.localId >= 1 &&
+             data.tankNumber is int && data.tankNumber >= 1 && data.tankNumber <= 100000 &&
+             data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 150 &&
+             data.phone is string && data.phone.size() <= 300 &&
+             data.zone is string && data.zone.size() <= 150 &&
+             data.tankCapacityLiters is int && data.tankCapacityLiters >= 0 && data.tankCapacityLiters <= 1000000 &&
+             data.externalTank is bool &&
+             data.monthlyFee is number && data.monthlyFee >= 0 &&
+             data.currentBalanceDue is number &&
+             data.supplyIntervalDays is int && data.supplyIntervalDays >= 1 && data.supplyIntervalDays <= 365 &&
+             data.active is bool &&
+             data.notes is string && data.notes.size() <= 1000 &&
+             data.locationAddress is string && data.locationAddress.size() <= 300 &&
+             data.planNameSnapshot is string && data.planNameSnapshot.size() <= 150 &&
+             data.localCreatedAtMillis is int && data.localCreatedAtMillis >= 0 &&
+             data.localUpdatedAtMillis is int && data.localUpdatedAtMillis >= 0 &&
+             (!('lastSupplyEpochMillis' in data) || (data.lastSupplyEpochMillis is int && data.lastSupplyEpochMillis >= 0)) &&
+             (!('nextSupplyEpochMillis' in data) || (data.nextSupplyEpochMillis is int && data.nextSupplyEpochMillis >= 0)) &&
+             (!('latitude' in data) || data.latitude is number) &&
+             (!('longitude' in data) || data.longitude is number) &&
+             (!('planLocalId' in data) || (data.planLocalId is int && data.planLocalId >= 1)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidPayment(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.localId is int && data.localId >= 1 &&
+             data.subscriberLocalId is int && data.subscriberLocalId >= 1 &&
+             data.tankNumber is int && data.tankNumber >= 1 && data.tankNumber <= 100000 &&
+             data.subscriberName is string && data.subscriberName.size() >= 1 && data.subscriberName.size() <= 150 &&
+             data.amount is number && data.amount > 0 &&
+             data.paymentDateEpochMillis is int && data.paymentDateEpochMillis >= 0 &&
+             data.paymentMethod is string && data.paymentMethod.size() >= 1 && data.paymentMethod.size() <= 40 &&
+             data.receiptNumber is string && data.receiptNumber.size() <= 40 &&
+             data.notes is string && data.notes.size() <= 300 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidSchedule(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.localId is int && data.localId >= 1 &&
+             data.subscriberLocalId is int && data.subscriberLocalId >= 1 &&
+             data.tankNumber is int && data.tankNumber >= 1 && data.tankNumber <= 100000 &&
+             data.subscriberName is string && data.subscriberName.size() >= 1 && data.subscriberName.size() <= 150 &&
+             data.zoneSnapshot is string && data.zoneSnapshot.size() <= 150 &&
+             data.scheduledDateEpochMillis is int && data.scheduledDateEpochMillis >= 0 &&
+             (!('completedDateEpochMillis' in data) || (data.completedDateEpochMillis is int && data.completedDateEpochMillis >= 0)) &&
+             data.status is string && data.status in ['PENDING', 'COMPLETED', 'SKIPPED'] &&
+             data.quantityLiters is int && data.quantityLiters >= 0 && data.quantityLiters <= 1000000 &&
+             data.chargeAmount is number && data.chargeAmount >= 0 &&
+             data.driverOrOperator is string && data.driverOrOperator.size() <= 120 &&
+             data.notes is string && data.notes.size() <= 500 &&
+             data.localCreatedAtMillis is int && data.localCreatedAtMillis >= 0 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidPlan(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.localId is int && data.localId >= 1 &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 150 &&
+             data.capacityLiters is int && data.capacityLiters >= 1 && data.capacityLiters <= 1000000 &&
+             data.externalTank is bool &&
+             data.tankTypeLabel is string && data.tankTypeLabel.size() <= 100 &&
+             data.price is number && data.price >= 0 &&
+             data.supplyIntervalDays is int && data.supplyIntervalDays >= 1 && data.supplyIntervalDays <= 3650 &&
+             data.description is string && data.description.size() <= 500 &&
+             data.active is bool &&
+             data.localCreatedAtMillis is int && data.localCreatedAtMillis >= 0 &&
+             data.localUpdatedAtMillis is int && data.localUpdatedAtMillis >= 0 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidStaff(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.localId is int && data.localId >= 1 &&
+             data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 150 &&
+             data.phone is string && data.phone.size() <= 120 &&
+             data.roleTitle is string && data.roleTitle.size() <= 100 &&
+             data.pinCode is string && data.pinCode.size() <= 20 &&
+             data.manager is bool &&
+             data.active is bool &&
+             data.canManageSubscribers is bool &&
+             data.canRecordPayments is bool &&
+             data.canExecuteSupply is bool &&
+             data.canViewReportsBackup is bool &&
+             data.canDeleteRecords is bool &&
+             data.canEditSettingsAndStaff is bool &&
+             data.localCreatedAtMillis is int && data.localCreatedAtMillis >= 0 &&
+             data.localUpdatedAtMillis is int && data.localUpdatedAtMillis >= 0 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidStationOperation(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.localId is int && data.localId >= 1 &&
+             data.operationType is string &&
+             data.operationType in ['FILTER_CHANGE', 'CHEMICAL_WASH', 'TDS_CHECK', 'STATION_MAINTENANCE'] &&
+             data.recordedAtMillis is int && data.recordedAtMillis >= 0 &&
+             (!('reminderIntervalDays' in data) || (data.reminderIntervalDays is int && data.reminderIntervalDays >= 1 && data.reminderIntervalDays <= 3650)) &&
+             (!('tdsPpm' in data) || (data.tdsPpm is number && data.tdsPpm >= 0)) &&
+             data.tdsQualityLabel is string && data.tdsQualityLabel.size() <= 100 &&
+             data.maintenanceKind is string && data.maintenanceKind.size() <= 100 &&
+             data.operatorName is string && data.operatorName.size() <= 120 &&
+             data.notes is string && data.notes.size() <= 1000 &&
+             data.localCreatedAtMillis is int && data.localCreatedAtMillis >= 0 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidFinanceEntry(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.localId is int && data.localId >= 1 &&
+             data.entryType is string && data.entryType in ['REVENUE', 'EXPENSE', 'DEBT'] &&
+             data.category is string && data.category.size() <= 100 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 200 &&
+             data.amount is number && data.amount >= 0 &&
+             data.entryDateMillis is int && data.entryDateMillis >= 0 &&
+             (!('subscriberLocalId' in data) || (data.subscriberLocalId is int && data.subscriberLocalId >= 1)) &&
+             data.subscriberNameSnapshot is string && data.subscriberNameSnapshot.size() <= 150 &&
+             data.debtDirection is string && data.debtDirection in ['RECEIVABLE', 'PAYABLE'] &&
+             data.settled is bool &&
+             (!('settledAtMillis' in data) || (data.settledAtMillis is int && data.settledAtMillis >= 0)) &&
+             data.notes is string && data.notes.size() <= 1000 &&
+             data.localCreatedAtMillis is int && data.localCreatedAtMillis >= 0 &&
+             data.localUpdatedAtMillis is int && data.localUpdatedAtMillis >= 0 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidSyncMeta(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.ownerEmail is string && data.ownerEmail.size() <= 200 &&
+             data.stationName is string && data.stationName.size() >= 1 && data.stationName.size() <= 150 &&
+             data.currencyLabel is string && data.currencyLabel.size() >= 1 && data.currencyLabel.size() <= 30 &&
+             data.defaultMonthlyFee is number && data.defaultMonthlyFee >= 0 &&
+             data.defaultCapacityLiters is int && data.defaultCapacityLiters >= 1 && data.defaultCapacityLiters <= 1000000 &&
+             data.defaultExternalTank is bool &&
+             data.defaultIntervalDays is int && data.defaultIntervalDays >= 1 && data.defaultIntervalDays <= 3650 &&
+             data.defaultLandmark is string && data.defaultLandmark.size() <= 200 &&
+             data.defaultAreaAddress is string && data.defaultAreaAddress.size() <= 300 &&
+             data.defaultPlanId is int && data.defaultPlanId >= 0 &&
+             data.subscriberCount is int && data.subscriberCount >= 0 &&
+             data.paymentCount is int && data.paymentCount >= 0 &&
+             data.scheduleCount is int && data.scheduleCount >= 0 &&
+             data.planCount is int && data.planCount >= 0 &&
+             data.staffCount is int && data.staffCount >= 0 &&
+             data.operationCount is int && data.operationCount >= 0 &&
+             (!('financeCount' in data) || (data.financeCount is int && data.financeCount >= 0)) &&
+             data.syncedAtMillis is int && data.syncedAtMillis >= 0 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId}/subscribers/{subscriberDocId} {
+      allow get: if isOwner(userId) && isValidId(subscriberDocId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidId(subscriberDocId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'localId', 'tankNumber', 'fullName', 'phone', 'zone',
+                         'tankCapacityLiters', 'externalTank', 'monthlyFee', 'currentBalanceDue',
+                         'supplyIntervalDays', 'active', 'notes', 'locationAddress',
+                         'planNameSnapshot', 'localCreatedAtMillis', 'localUpdatedAtMillis',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'localId', 'tankNumber', 'fullName', 'phone', 'zone',
+                         'tankCapacityLiters', 'externalTank', 'monthlyFee', 'currentBalanceDue',
+                         'supplyIntervalDays', 'lastSupplyEpochMillis', 'nextSupplyEpochMillis',
+                         'active', 'notes', 'locationAddress', 'latitude', 'longitude',
+                         'planLocalId', 'planNameSnapshot', 'localCreatedAtMillis',
+                         'localUpdatedAtMillis', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidSubscriber(incoming());
+      allow update: if isOwner(userId) && isValidId(subscriberDocId) &&
+                       isValidSubscriber(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().localId == existing().localId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'tankNumber', 'fullName', 'phone', 'zone',
+                         'tankCapacityLiters', 'externalTank', 'monthlyFee', 'currentBalanceDue',
+                         'supplyIntervalDays', 'lastSupplyEpochMillis', 'nextSupplyEpochMillis',
+                         'active', 'notes', 'locationAddress', 'latitude', 'longitude',
+                         'planLocalId', 'planNameSnapshot', 'localCreatedAtMillis',
+                         'localUpdatedAtMillis', 'updatedAt'
+                       ]);
+      allow delete: if isOwner(userId) && isValidId(subscriberDocId);
+    }
+
+    match /users/{userId}/payments/{paymentDocId} {
+      allow get: if isOwner(userId) && isValidId(paymentDocId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidId(paymentDocId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'localId', 'subscriberLocalId', 'tankNumber', 'subscriberName',
+                         'amount', 'paymentDateEpochMillis', 'paymentMethod', 'receiptNumber',
+                         'notes', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'localId', 'subscriberLocalId', 'tankNumber', 'subscriberName',
+                         'amount', 'paymentDateEpochMillis', 'paymentMethod', 'receiptNumber',
+                         'notes', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidPayment(incoming());
+      allow update: if isOwner(userId) && isValidId(paymentDocId) &&
+                       isValidPayment(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().localId == existing().localId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'subscriberLocalId', 'tankNumber', 'subscriberName', 'amount',
+                         'paymentDateEpochMillis', 'paymentMethod', 'receiptNumber',
+                         'notes', 'updatedAt'
+                       ]);
+      allow delete: if isOwner(userId) && isValidId(paymentDocId);
+    }
+
+    match /users/{userId}/schedules/{scheduleDocId} {
+      allow get: if isOwner(userId) && isValidId(scheduleDocId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidId(scheduleDocId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'localId', 'subscriberLocalId', 'tankNumber', 'subscriberName',
+                         'zoneSnapshot', 'scheduledDateEpochMillis', 'status', 'quantityLiters',
+                         'chargeAmount', 'driverOrOperator', 'notes', 'localCreatedAtMillis',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'localId', 'subscriberLocalId', 'tankNumber', 'subscriberName',
+                         'zoneSnapshot', 'scheduledDateEpochMillis', 'completedDateEpochMillis', 'status',
+                         'quantityLiters', 'chargeAmount', 'driverOrOperator', 'notes',
+                         'localCreatedAtMillis', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidSchedule(incoming());
+      allow update: if isOwner(userId) && isValidId(scheduleDocId) &&
+                       isValidSchedule(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().localId == existing().localId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'subscriberLocalId', 'tankNumber', 'subscriberName', 'zoneSnapshot',
+                         'scheduledDateEpochMillis', 'completedDateEpochMillis', 'status',
+                         'quantityLiters', 'chargeAmount', 'driverOrOperator', 'notes',
+                         'localCreatedAtMillis', 'updatedAt'
+                       ]);
+      allow delete: if isOwner(userId) && isValidId(scheduleDocId);
+    }
+
+    match /users/{userId}/plans/{planDocId} {
+      allow get: if isOwner(userId) && isValidId(planDocId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidId(planDocId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'localId', 'name', 'capacityLiters', 'externalTank',
+                         'tankTypeLabel', 'price', 'supplyIntervalDays', 'description', 'active',
+                         'localCreatedAtMillis', 'localUpdatedAtMillis', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'localId', 'name', 'capacityLiters', 'externalTank',
+                         'tankTypeLabel', 'price', 'supplyIntervalDays', 'description', 'active',
+                         'localCreatedAtMillis', 'localUpdatedAtMillis', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidPlan(incoming());
+      allow update: if isOwner(userId) && isValidId(planDocId) &&
+                       isValidPlan(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().localId == existing().localId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'name', 'capacityLiters', 'externalTank', 'tankTypeLabel',
+                         'price', 'supplyIntervalDays', 'description', 'active',
+                         'localCreatedAtMillis', 'localUpdatedAtMillis', 'updatedAt'
+                       ]);
+      allow delete: if isOwner(userId) && isValidId(planDocId);
+    }
+
+    match /users/{userId}/staff/{staffDocId} {
+      allow get: if isOwner(userId) && isValidId(staffDocId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidId(staffDocId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'localId', 'fullName', 'phone', 'roleTitle', 'pinCode',
+                         'manager', 'active', 'canManageSubscribers', 'canRecordPayments',
+                         'canExecuteSupply', 'canViewReportsBackup', 'canDeleteRecords',
+                         'canEditSettingsAndStaff', 'localCreatedAtMillis', 'localUpdatedAtMillis',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'localId', 'fullName', 'phone', 'roleTitle', 'pinCode',
+                         'manager', 'active', 'canManageSubscribers', 'canRecordPayments',
+                         'canExecuteSupply', 'canViewReportsBackup', 'canDeleteRecords',
+                         'canEditSettingsAndStaff', 'localCreatedAtMillis', 'localUpdatedAtMillis',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidStaff(incoming());
+      allow update: if isOwner(userId) && isValidId(staffDocId) &&
+                       isValidStaff(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().localId == existing().localId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'fullName', 'phone', 'roleTitle', 'pinCode', 'manager', 'active',
+                         'canManageSubscribers', 'canRecordPayments', 'canExecuteSupply',
+                         'canViewReportsBackup', 'canDeleteRecords', 'canEditSettingsAndStaff',
+                         'localCreatedAtMillis', 'localUpdatedAtMillis', 'updatedAt'
+                       ]);
+      allow delete: if isOwner(userId) && isValidId(staffDocId);
+    }
+
+    match /users/{userId}/station_operations/{opDocId} {
+      allow get: if isOwner(userId) && isValidId(opDocId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidId(opDocId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'localId', 'operationType', 'recordedAtMillis',
+                         'tdsQualityLabel', 'maintenanceKind', 'operatorName', 'notes',
+                         'localCreatedAtMillis', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'localId', 'operationType', 'recordedAtMillis',
+                         'reminderIntervalDays', 'tdsPpm', 'tdsQualityLabel', 'maintenanceKind',
+                         'operatorName', 'notes', 'localCreatedAtMillis', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidStationOperation(incoming());
+      allow update: if isOwner(userId) && isValidId(opDocId) &&
+                       isValidStationOperation(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().localId == existing().localId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'operationType', 'recordedAtMillis', 'reminderIntervalDays', 'tdsPpm',
+                         'tdsQualityLabel', 'maintenanceKind', 'operatorName', 'notes',
+                         'localCreatedAtMillis', 'updatedAt'
+                       ]);
+      allow delete: if isOwner(userId) && isValidId(opDocId);
+    }
+
+    match /users/{userId}/finance_entries/{finDocId} {
+      allow get: if isOwner(userId) && isValidId(finDocId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidId(finDocId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'localId', 'entryType', 'category', 'title', 'amount',
+                         'entryDateMillis', 'subscriberNameSnapshot', 'debtDirection', 'settled',
+                         'notes', 'localCreatedAtMillis', 'localUpdatedAtMillis',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'localId', 'entryType', 'category', 'title', 'amount',
+                         'entryDateMillis', 'subscriberLocalId', 'subscriberNameSnapshot',
+                         'debtDirection', 'settled', 'settledAtMillis', 'notes',
+                         'localCreatedAtMillis', 'localUpdatedAtMillis', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidFinanceEntry(incoming());
+      allow update: if isOwner(userId) && isValidId(finDocId) &&
+                       isValidFinanceEntry(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().localId == existing().localId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'entryType', 'category', 'title', 'amount',
+                         'entryDateMillis', 'subscriberLocalId', 'subscriberNameSnapshot',
+                         'debtDirection', 'settled', 'settledAtMillis', 'notes',
+                         'localCreatedAtMillis', 'localUpdatedAtMillis', 'updatedAt'
+                       ]);
+      allow delete: if isOwner(userId) && isValidId(finDocId);
+    }
+
+    match /users/{userId}/sync_meta/{metaId} {
+      allow get: if isOwner(userId) && isValidId(metaId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidId(metaId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'ownerEmail', 'stationName', 'currencyLabel',
+                         'defaultMonthlyFee', 'defaultCapacityLiters', 'defaultExternalTank',
+                         'defaultIntervalDays', 'defaultLandmark', 'defaultAreaAddress', 'defaultPlanId',
+                         'subscriberCount', 'paymentCount', 'scheduleCount',
+                         'planCount', 'staffCount', 'operationCount', 'syncedAtMillis',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'ownerEmail', 'stationName', 'currencyLabel',
+                         'defaultMonthlyFee', 'defaultCapacityLiters', 'defaultExternalTank',
+                         'defaultIntervalDays', 'defaultLandmark', 'defaultAreaAddress', 'defaultPlanId',
+                         'subscriberCount', 'paymentCount', 'scheduleCount',
+                         'planCount', 'staffCount', 'operationCount', 'financeCount', 'syncedAtMillis',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidSyncMeta(incoming());
+      allow update: if isOwner(userId) && isValidId(metaId) &&
+                       isValidSyncMeta(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'ownerEmail', 'stationName', 'currencyLabel',
+                         'defaultMonthlyFee', 'defaultCapacityLiters', 'defaultExternalTank',
+                         'defaultIntervalDays', 'defaultLandmark', 'defaultAreaAddress', 'defaultPlanId',
+                         'subscriberCount', 'paymentCount', 'scheduleCount',
+                         'planCount', 'staffCount', 'operationCount', 'financeCount', 'syncedAtMillis',
+                         'updatedAt'
+                       ]);
+      allow delete: if isOwner(userId) && isValidId(metaId);
+    }
+  }
+}

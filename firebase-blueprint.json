@@ -1,0 +1,311 @@
+{
+  "entities": {
+    "CloudSubscriber": {
+      "title": "CloudSubscriber",
+      "description": "Synced subscriber and tank record owned by a station operator",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner" },
+        "localId": { "type": "integer", "description": "Local Room primary key" },
+        "tankNumber": { "type": "integer", "description": "Tank number (e.g., 1..500)" },
+        "fullName": { "type": "string", "description": "Subscriber full name" },
+        "phone": { "type": "string", "description": "Subscriber phone number(s)" },
+        "zone": { "type": "string", "description": "Nearest landmark" },
+        "tankCapacityLiters": { "type": "integer", "description": "Tank capacity in liters" },
+        "externalTank": { "type": "boolean", "description": "Whether this is an external tank" },
+        "monthlyFee": { "type": "number", "description": "Subscription fee" },
+        "currentBalanceDue": { "type": "number", "description": "Balance due (legacy compatibility)" },
+        "supplyIntervalDays": { "type": "integer", "description": "Subscription duration in days" },
+        "lastSupplyEpochMillis": { "type": "integer", "description": "Last renewal/tarsa epoch ms (optional)" },
+        "nextSupplyEpochMillis": { "type": "integer", "description": "Next expiry epoch ms (optional)" },
+        "active": { "type": "boolean", "description": "Whether the subscription is active" },
+        "notes": { "type": "string", "description": "Operator notes" },
+        "locationAddress": { "type": "string", "description": "Subscriber address" },
+        "latitude": { "type": "number", "description": "GPS latitude (optional)" },
+        "longitude": { "type": "number", "description": "GPS longitude (optional)" },
+        "planLocalId": { "type": "integer", "description": "Linked local plan ID (optional)" },
+        "planNameSnapshot": { "type": "string", "description": "Linked plan name snapshot" },
+        "localCreatedAtMillis": { "type": "integer", "description": "Original local creation timestamp" },
+        "localUpdatedAtMillis": { "type": "integer", "description": "Original local update timestamp" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on create" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update" }
+      },
+      "required": [
+        "userId",
+        "localId",
+        "tankNumber",
+        "fullName",
+        "phone",
+        "zone",
+        "tankCapacityLiters",
+        "externalTank",
+        "monthlyFee",
+        "currentBalanceDue",
+        "supplyIntervalDays",
+        "active",
+        "notes",
+        "locationAddress",
+        "planNameSnapshot",
+        "localCreatedAtMillis",
+        "localUpdatedAtMillis",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CloudPayment": {
+      "title": "CloudPayment",
+      "description": "Synced payment ledger entry owned by a station operator",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner" },
+        "localId": { "type": "integer", "description": "Local Room primary key" },
+        "subscriberLocalId": { "type": "integer", "description": "Subscriber local ID" },
+        "tankNumber": { "type": "integer", "description": "Tank number" },
+        "subscriberName": { "type": "string", "description": "Subscriber name snapshot" },
+        "amount": { "type": "number", "description": "Payment amount" },
+        "paymentDateEpochMillis": { "type": "integer", "description": "Payment date epoch ms" },
+        "paymentMethod": { "type": "string", "description": "Payment method label" },
+        "receiptNumber": { "type": "string", "description": "Receipt number" },
+        "notes": { "type": "string", "description": "Payment notes" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on create" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update" }
+      },
+      "required": [
+        "userId",
+        "localId",
+        "subscriberLocalId",
+        "tankNumber",
+        "subscriberName",
+        "amount",
+        "paymentDateEpochMillis",
+        "paymentMethod",
+        "receiptNumber",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CloudSchedule": {
+      "title": "CloudSchedule",
+      "description": "Synced subscriber tarsa / renewal history entry owned by a station operator",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner" },
+        "localId": { "type": "integer", "description": "Local Room primary key" },
+        "subscriberLocalId": { "type": "integer", "description": "Subscriber local ID" },
+        "tankNumber": { "type": "integer", "description": "Tank number" },
+        "subscriberName": { "type": "string", "description": "Subscriber name snapshot" },
+        "zoneSnapshot": { "type": "string", "description": "Nearest landmark snapshot" },
+        "scheduledDateEpochMillis": { "type": "integer", "description": "Scheduled date epoch ms" },
+        "completedDateEpochMillis": { "type": "integer", "description": "Completed date epoch ms (optional)" },
+        "status": { "type": "string", "enum": ["PENDING", "COMPLETED", "SKIPPED"], "description": "Supply/tarsa status" },
+        "quantityLiters": { "type": "integer", "description": "Quantity delivered in liters" },
+        "chargeAmount": { "type": "number", "description": "Charge applied on delivery" },
+        "driverOrOperator": { "type": "string", "description": "Driver or operator name" },
+        "notes": { "type": "string", "description": "Tarsa notes" },
+        "localCreatedAtMillis": { "type": "integer", "description": "Original local creation timestamp" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on create" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update" }
+      },
+      "required": [
+        "userId",
+        "localId",
+        "subscriberLocalId",
+        "tankNumber",
+        "subscriberName",
+        "zoneSnapshot",
+        "scheduledDateEpochMillis",
+        "status",
+        "quantityLiters",
+        "chargeAmount",
+        "driverOrOperator",
+        "notes",
+        "localCreatedAtMillis",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CloudPlan": {
+      "title": "CloudPlan",
+      "description": "Synced subscription plan and tank type configuration",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "localId": { "type": "integer" },
+        "name": { "type": "string" },
+        "capacityLiters": { "type": "integer" },
+        "externalTank": { "type": "boolean" },
+        "tankTypeLabel": { "type": "string" },
+        "price": { "type": "number" },
+        "supplyIntervalDays": { "type": "integer" },
+        "description": { "type": "string" },
+        "active": { "type": "boolean" },
+        "localCreatedAtMillis": { "type": "integer" },
+        "localUpdatedAtMillis": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "localId", "name", "capacityLiters", "externalTank",
+        "tankTypeLabel", "price", "supplyIntervalDays", "description", "active",
+        "localCreatedAtMillis", "localUpdatedAtMillis", "createdAt", "updatedAt"
+      ]
+    },
+    "CloudStaffMember": {
+      "title": "CloudStaffMember",
+      "description": "Synced station staff member and permissions",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "localId": { "type": "integer" },
+        "fullName": { "type": "string" },
+        "phone": { "type": "string" },
+        "roleTitle": { "type": "string" },
+        "pinCode": { "type": "string" },
+        "manager": { "type": "boolean" },
+        "active": { "type": "boolean" },
+        "canManageSubscribers": { "type": "boolean" },
+        "canRecordPayments": { "type": "boolean" },
+        "canExecuteSupply": { "type": "boolean" },
+        "canViewReportsBackup": { "type": "boolean" },
+        "canDeleteRecords": { "type": "boolean" },
+        "canEditSettingsAndStaff": { "type": "boolean" },
+        "localCreatedAtMillis": { "type": "integer" },
+        "localUpdatedAtMillis": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "localId", "fullName", "phone", "roleTitle", "pinCode",
+        "manager", "active", "canManageSubscribers", "canRecordPayments",
+        "canExecuteSupply", "canViewReportsBackup", "canDeleteRecords",
+        "canEditSettingsAndStaff", "localCreatedAtMillis", "localUpdatedAtMillis",
+        "createdAt", "updatedAt"
+      ]
+    },
+    "CloudStationOperation": {
+      "title": "CloudStationOperation",
+      "description": "Synced station maintenance, filter change, chemical wash, and TDS inspection records",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "localId": { "type": "integer" },
+        "operationType": { "type": "string", "enum": ["FILTER_CHANGE", "CHEMICAL_WASH", "TDS_CHECK", "STATION_MAINTENANCE"] },
+        "recordedAtMillis": { "type": "integer" },
+        "reminderIntervalDays": { "type": "integer" },
+        "tdsPpm": { "type": "number" },
+        "tdsQualityLabel": { "type": "string" },
+        "maintenanceKind": { "type": "string" },
+        "operatorName": { "type": "string" },
+        "notes": { "type": "string" },
+        "localCreatedAtMillis": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "localId", "operationType", "recordedAtMillis",
+        "tdsQualityLabel", "maintenanceKind", "operatorName", "notes",
+        "localCreatedAtMillis", "createdAt", "updatedAt"
+      ]
+    },
+    "SyncMeta": {
+      "title": "SyncMeta",
+      "description": "Metadata summary and station settings for the latest cloud sync snapshot",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "ownerEmail": { "type": "string" },
+        "stationName": { "type": "string" },
+        "currencyLabel": { "type": "string" },
+        "defaultMonthlyFee": { "type": "number" },
+        "defaultCapacityLiters": { "type": "integer" },
+        "defaultExternalTank": { "type": "boolean" },
+        "defaultIntervalDays": { "type": "integer" },
+        "defaultLandmark": { "type": "string" },
+        "defaultAreaAddress": { "type": "string" },
+        "defaultPlanId": { "type": "integer" },
+        "subscriberCount": { "type": "integer" },
+        "paymentCount": { "type": "integer" },
+        "scheduleCount": { "type": "integer" },
+        "planCount": { "type": "integer" },
+        "staffCount": { "type": "integer" },
+        "operationCount": { "type": "integer" },
+        "financeCount": { "type": "integer" },
+        "syncedAtMillis": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "ownerEmail", "stationName", "currencyLabel",
+        "defaultMonthlyFee", "defaultCapacityLiters", "defaultExternalTank",
+        "defaultIntervalDays", "defaultLandmark", "defaultAreaAddress", "defaultPlanId",
+        "subscriberCount", "paymentCount", "scheduleCount",
+        "planCount", "staffCount", "operationCount", "syncedAtMillis",
+        "createdAt", "updatedAt"
+      ]
+    },
+    "CloudFinanceEntry": {
+      "title": "CloudFinanceEntry",
+      "description": "Synced finance entry (revenue, expense, or debt) owned by a station operator",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "localId": { "type": "integer" },
+        "entryType": { "type": "string", "enum": ["REVENUE", "EXPENSE", "DEBT"] },
+        "category": { "type": "string" },
+        "title": { "type": "string" },
+        "amount": { "type": "number" },
+        "entryDateMillis": { "type": "integer" },
+        "subscriberLocalId": { "type": "integer" },
+        "subscriberNameSnapshot": { "type": "string" },
+        "debtDirection": { "type": "string", "enum": ["RECEIVABLE", "PAYABLE"] },
+        "settled": { "type": "boolean" },
+        "settledAtMillis": { "type": "integer" },
+        "notes": { "type": "string" },
+        "localCreatedAtMillis": { "type": "integer" },
+        "localUpdatedAtMillis": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "localId", "entryType", "category", "title", "amount",
+        "entryDateMillis", "subscriberNameSnapshot", "debtDirection", "settled",
+        "notes", "localCreatedAtMillis", "localUpdatedAtMillis", "createdAt", "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/subscribers/{subscriberDocId}": {
+      "schema": { "$ref": "#/entities/CloudSubscriber" },
+      "description": "User-scoped subscriber tank records"
+    },
+    "/users/{userId}/payments/{paymentDocId}": {
+      "schema": { "$ref": "#/entities/CloudPayment" },
+      "description": "User-scoped payment records"
+    },
+    "/users/{userId}/schedules/{scheduleDocId}": {
+      "schema": { "$ref": "#/entities/CloudSchedule" },
+      "description": "User-scoped subscriber tarsa and renewal history records"
+    },
+    "/users/{userId}/plans/{planDocId}": {
+      "schema": { "$ref": "#/entities/CloudPlan" },
+      "description": "User-scoped subscription plan and tank type records"
+    },
+    "/users/{userId}/staff/{staffDocId}": {
+      "schema": { "$ref": "#/entities/CloudStaffMember" },
+      "description": "User-scoped staff member records"
+    },
+    "/users/{userId}/station_operations/{opDocId}": {
+      "schema": { "$ref": "#/entities/CloudStationOperation" },
+      "description": "User-scoped station maintenance, filter, chemical wash, and TDS records"
+    },
+    "/users/{userId}/finance_entries/{finDocId}": {
+      "schema": { "$ref": "#/entities/CloudFinanceEntry" },
+      "description": "User-scoped station finance entries (revenues, expenses, and debts)"
+    },
+    "/users/{userId}/sync_meta/{metaId}": {
+      "schema": { "$ref": "#/entities/SyncMeta" },
+      "description": "User-scoped sync snapshot metadata and station settings"
+    }
+  }
+}
