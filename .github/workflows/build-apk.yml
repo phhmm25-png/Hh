@@ -10,20 +10,36 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      - name: Set up Node.js
+        if: hashFiles('package.json') != ''
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Build Android APK if gradlew exists
+      - name: Build Android APK
         run: |
           if [ -f "./gradlew" ]; then
             chmod +x ./gradlew
             ./gradlew assembleDebug
+          elif [ -f "./package.json" ]; then
+            npm install
+            if [ ! -d "./android" ]; then
+              npm install @capacitor/core @capacitor/cli @capacitor/android
+              npx cap init Subora com.subora.app --web-dir=dist || npx cap init Subora com.subora.app --web-dir=build || npx cap init Subora com.subora.app --web-dir=.
+              npx cap add android
+            fi
+            npm run build || true
+            npx cap copy android || true
+            cd android && chmod +x ./gradlew && ./gradlew assembleDebug
           else
-            echo "gradlew not found in root. Checking subdirectories..."
-            find . -maxdepth 3 -name "gradlew"
+            echo "Neither gradlew nor package.json found in root."
+            ls -la
             exit 1
           fi
 
