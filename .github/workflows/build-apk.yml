@@ -10,37 +10,33 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Set up Node.js
-        if: hashFiles('package.json') != ''
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Build Android APK
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build Debug APK
         run: |
-          if [ -f "./gradlew" ]; then
+          GRADLEW_PATH=$(find . -maxdepth 4 -name "gradlew" | head -n 1)
+          if [ -n "$GRADLEW_PATH" ]; then
+            GRADLE_DIR=$(dirname "$GRADLEW_PATH")
+            echo "Found gradlew at $GRADLEW_PATH"
+            cd "$GRADLE_DIR"
             chmod +x ./gradlew
             ./gradlew assembleDebug
-          elif [ -f "./package.json" ]; then
-            npm install
-            if [ ! -d "./android" ]; then
-              npm install @capacitor/core @capacitor/cli @capacitor/android
-              npx cap init Subora com.subora.app --web-dir=dist || npx cap init Subora com.subora.app --web-dir=build || npx cap init Subora com.subora.app --web-dir=.
-              npx cap add android
-            fi
-            npm run build || true
-            npx cap copy android || true
-            cd android && chmod +x ./gradlew && ./gradlew assembleDebug
           else
-            echo "Neither gradlew nor package.json found in root."
-            ls -la
-            exit 1
+            echo "No gradlew found, generating wrapper and building with gradle..."
+            gradle wrapper --no-daemon || true
+            if [ -f "./gradlew" ]; then
+              chmod +x ./gradlew
+              ./gradlew assembleDebug --no-daemon
+            else
+              gradle assembleDebug --no-daemon
+            fi
           fi
 
       - name: Upload APK artifact
